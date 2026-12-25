@@ -31,44 +31,34 @@ Sistema de tracking basado en **Atomic Habits** de James Clear, con IA para dete
 | `insights` | Ver patrones | ¿Qué patrones hay? |
 | `history` | Ver historial | Ver logs pasados de un objetivo |
 
-## Registrar Progreso de Hábitos (¡IMPORTANTE!)
+## Registrar Progreso de Hábitos
 
-Cuando el usuario dice cosas como:
+Cuando el usuario cuenta que ha hecho un hábito, usa `log`, no `review`:
 - "He ido al gym"
 - "Hoy hice ejercicio"
 - "Gym ✓"
 - "Entrené piernas"
 
-**USA LA ACCIÓN `log`**, no `review`:
-
 ```
 goals → action: log
-  goalId: "ir-al-gym-3-dias-semana"
+  goalId: "ir-al-gym-3-d-as-semana"
   note: "Leg day"
 ```
 
 Para registrar días pasados:
 ```
 goals → action: log
-  goalId: "ir-al-gym-3-dias-semana"
+  goalId: "ir-al-gym-3-d-as-semana"
   note: "Upper body"
   date: "2026-01-19"
 ```
 
-### ¿Cuándo usar `log` vs `review`?
+El `goalId` lo genera el plugin a partir del título, y las letras con tilde y la ñ
+se convierten en guiones: cópialo de la respuesta de `add` o de `list`, no lo deduzcas.
 
-| Situación | Acción |
-|-----------|--------|
-| "Fui al gym" | `log` |
-| "Hice ejercicio hoy" | `log` |
-| "Ayer entrené" | `log` con date |
-
-**IMPORTANTE: Para hábitos diarios, SIEMPRE usa `log`.**
-
-`review` es para check-ins reflexivos (semanales) donde el usuario quiere:
+`review` es para check-ins reflexivos (semanales), en los que el usuario quiere:
 - Evaluar su progreso con rating (struggling/slow/on-track/exceeding)
 - Reflexionar sobre obstáculos y victorias
-- NO usar para registrar completaciones diarias de hábitos
 
 ## Crear Objetivos
 
@@ -88,14 +78,14 @@ goals → action: add
 
 ### 1. Hábito (habit)
 Para acciones recurrentes: gym, meditar, leer
-- `frequency`: daily, weekly, monthly
+- `frequency`: daily, weekly, monthly, quarterly, yearly
 - `target`: número de veces
 - Usar `log` para registrar cada vez que se completa
 
 ### 2. Milestone
 Logros puntuales que desbloquean otros
-- `prerequisites`: objetivos previos requeridos
-- `unlocks`: lo que se desbloquea al completar
+- `prerequisites`: ids de los objetivos previos requeridos; con ellos, el objetivo se crea bloqueado
+- Al completar un objetivo del que dependen otros: `update` con `status: achieved` y después `unlock`
 
 ### 3. Medible (measurable)
 Para métricas numéricas: revenue, ahorro, peso
@@ -103,28 +93,8 @@ Para métricas numéricas: revenue, ahorro, peso
 
 ## Respuestas del Sistema
 
-### Al hacer log
-```
-✅ Logged: Ir al gym 3 días/semana
-📅 2026-01-20: Leg day
-
-¡Progreso registrado!
-Esta semana: 2/3 días
-Racha: 🔥 3 semanas
-
-¡Uno más y completas la semana!
-```
-
-### Al completar objetivo
-```
-🎯 ¡SEMANA COMPLETADA!
-
-Ejercicio: 3/3 días ✓
-Racha: 🔥 4 semanas
-
-Recuerda por qué lo haces:
-"Estar fuerte para mi futuro hijo"
-```
+`log` y `review` devuelven el progreso del periodo, la racha, si falta uno o si el
+periodo está completado, el WHY y el próximo check-in. Celebra el avance con esos datos.
 
 ## Accountability (Discutir Excusas)
 
@@ -149,12 +119,9 @@ en casa también cuenta.
 
 ## IA y Patrones
 
-El plugin detecta automáticamente:
-- **Días exitosos**: "Cumples mejor L-M-V"
-- **Correlaciones**: "Cuando gym ↑, energía ↑"
-- **Riesgos**: "3+ días sin check-in"
-
-Usa `insights` para ver patrones y `coaching` para consejos.
+- `coaching` da consejos sobre un objetivo: identidad, días sin check-in si está en riesgo,
+  revisiones recientes, ajuste del target, obstáculos, victorias y el WHY.
+- `insights` muestra los patrones guardados. Si responde que aún no hay, dilo y no los inventes.
 
 ## Comandos del Usuario → Acciones
 
@@ -174,5 +141,5 @@ Usa `insights` para ver patrones y `coaching` para consejos.
 ## Notas Técnicas
 
 - Los datos se guardan en `~/clawd/goals/users/default/`
-- El progreso se calcula automáticamente por semana/mes
+- El progreso se calcula automáticamente por periodo, según la `frequency` del objetivo
 - Cada `log` crea un review interno con rating "on-track"
